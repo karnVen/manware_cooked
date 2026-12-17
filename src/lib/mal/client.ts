@@ -1,11 +1,16 @@
 /**
- * MyAnimeList API v2 Client
- * 
- * Handles token exchange, token refresh, and authenticated user requests.
- * Docs: https://myanimelist.net/apiconfig/references/api/v2
- */
+* MyAnimeList API v2 Client
+* 
+* Handles token exchange, token refresh, and authenticated user requests.
+* Docs: https://myanimelist.net/apiconfig/references/api/v2
+*/
 
-import { MALTokens, MALUser, MALUserAnimeListResponse } from "@/types/mal";
+import {
+  MALTokens,
+  MALUser,
+  MALUserAnimeEntry,
+  MALUserAnimeListResponse,
+} from "@/types/mal";
 
 export const MAL_BASE_URL = "https://api.myanimelist.net/v2";
 export const MAL_TOKEN_URL = "https://myanimelist.net/v1/oauth2/token";
@@ -119,4 +124,32 @@ export async function fetchUserAnimePage(
   }
 
   return (await response.json()) as MALUserAnimeListResponse;
+}
+
+/**
+ * Fetches the user's complete anime list across all paginated pages.
+ * Loops `fetchUserAnimePage` while `paging.next` is present, up to `maxPages`.
+ */
+export async function fetchFullUserAnimeList(
+  accessToken: string,
+  pageSize = 100,
+  maxPages = 20
+): Promise<MALUserAnimeEntry[]> {
+  const allEntries: MALUserAnimeEntry[] = [];
+  let offset = 0;
+  let pageCount = 0;
+
+  while (pageCount < maxPages) {
+    const page = await fetchUserAnimePage(accessToken, pageSize, offset);
+    allEntries.push(...page.data);
+    pageCount++;
+
+    if (!page.paging?.next) {
+      break;
+    }
+
+    offset += pageSize;
+  }
+
+  return allEntries;
 }

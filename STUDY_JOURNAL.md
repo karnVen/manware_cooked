@@ -135,14 +135,31 @@ This journal tracks our exact pair-programming progress, lessons learned, archit
 
 ---
 
-## 🚀 Next Starting Point: Phase 2 — Full Watchlist Aggregator & Taste Diagnostics
+### 🎯 Milestone 9: Full Watchlist Aggregator (`fetchFullUserAnimeList`) Complete! 🏆
+- **File**: [`src/lib/mal/client.ts`](file:///home/karnven/AI-bou/main-project/manware_cooked/src/lib/mal/client.ts)
+- **Test File**: [`src/lib/mal/client.test.ts`](file:///home/karnven/AI-bou/main-project/manware_cooked/src/lib/mal/client.test.ts)
+- **Test Status**: **4/4 aggregator tests passed (11/11 client tests; 30/30 total passing tests across entire codebase)**.
+- **Obsidian Note**: [`docs/notes/09-mal-full-watchlist-aggregator.md`](file:///home/karnven/AI-bou/main-project/manware_cooked/docs/notes/09-mal-full-watchlist-aggregator.md)
 
-### 📍 Next Milestone: Full Anime List Aggregator (`fetchFullUserAnimeList`)
-- **Target File**: `src/lib/mal/client.ts` (or aggregator helper)
+#### 🧠 Concepts Mastered:
+1. **Flat Array Aggregation (`...page.data`)**:
+   - Understanding the `{ data, paging }` response shape of `MALUserAnimeListResponse` and spreading `page.data` into a single `MALUserAnimeEntry[]` array.
+2. **Cursor & Offset Loop Termination**:
+   - Advancing `offset += pageSize` when `paging.next` is present and breaking immediately when `paging.next` is absent.
+3. **Bounded Pagination Safety Guard**:
+   - Enforcing `pageCount < maxPages` so malformed API responses cannot trigger infinite fetch loops.
+
+---
+
+## 🚀 Next Starting Point: Phase 3 — Algorithmic Taste Diagnostics & Archetype Classifier
+
+### 📍 Next Milestone: Taste Metrics Calculator (`src/lib/metrics/analyzer.ts`)
+- **Target Types**: [`src/types/metrics.ts`](file:///home/karnven/AI-bou/main-project/manware_cooked/src/types/metrics.ts)
 - **Goal**:
-  1. Loop `fetchUserAnimePage` using `paging.next` / `offset` until all pages of the user's anime list are ingested.
-  2. Guard against infinite loops or oversized lists with safe pagination limits/rate-limit spacing.
-  3. Add unit tests verifying multi-page aggregation and single-page termination.
+  1. Compute score distribution, user mean score, community score delta, and drop rate percentage from `MALUserAnimeEntry[]`.
+  2. Identify top genres (`GenreStat[]`), controversial takes (`hot_take` / `guilty_pleasure`), and notable dropped anime.
+  3. Classify the user into an `AnimeArchetype` (`ArchetypeProfile`).
+  4. Add unit tests covering scoring extremes, drops, and archetypes.
 
 
 

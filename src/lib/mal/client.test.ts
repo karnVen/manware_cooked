@@ -233,3 +233,115 @@ describe("MyAnimeList Client - fetchUserAnimePage", () => {
   });
 });
 
+describe("MyAnimeList Client - fetchFullUserAnimeList", () => {
+  const originalFetch = globalThis.fetch;
+
+  afterEach(() => {
+    globalThis.fetch = originalFetch;
+  });
+
+  const makeEntry = (id: number, title: string) => ({
+    node: { id, title, mean: 8.0, genres: [{ id: 1, name: "Action" }], num_episodes: 12 },
+    list_status: {
+      status: "completed" as const,
+      score: 8,
+      num_watched_episodes: 12,
+      is_rewatching: false,
+      updated_at: "2026-01-01T00:00:00Z",
+    },
+  });
+
+  it("should return all entries from a single page when paging.next is absent", async () => {
+    const entry1 = makeEntry(1, "Cowboy Bebop");
+    let fetchCalls = 0;
+
+    globalThis.fetch = async () => {
+      fetchCalls++;
+      return new Response(JSON.stringify({ data: [entry1], paging: {} }), { status: 200 });
+    };
+
+    const { fetchFullUserAnimeList } = await import("./client");
+    const result = await fetchFullUserAnimeList("test_token");
+
+    assert.equal(fetchCalls, 1);
+    assert.deepEqual(result, [entry1]);
+  });
+
+  it("should loop across multiple pages using offset until paging.next is omitted", async () => {
+    const page1Entry = makeEntry(1, "Anime A");
+    const page2Entry = makeEntry(2, "Anime B");
+    const page3Entry = makeEntry(3, "Anime C");
+    const capturedOffsets: string[] = [];
+
+    globalThis.fetch = async (url) => {
+      const parsed = new URL(url.toString());
+      const offset = parsed.searchParams.get("offset") ?? "0";
+      capturedOffsets.push(offset);
+
+      if (offset === "0") {
+        return new Response(
+          JSON.stringify({ data: [page1Entry], paging: { next: "https://api.myanimelist.net/next?offset=1" } }),
+          { status: 200 }
+        );
+      }
+      if (offset === "1") {
+        return new Response(
+          JSON.stringify({ data: [page2Entry], paging: { next: "https://api.myanimelist.net/next?offset=2" } }),
+          { status: 200 }
+        );
+      }
+      return new Response(JSON.stringify({ data: [page3Entry], paging: {} }), { status: 200 });
+    };
+
+    const { fetchFullUserAnimeList } = await import("./client");
+    const result = await fetchFullUserAnimeList("test_token", 1);
+
+    assert.deepEqual(capturedOffsets, ["0", "1", "2"]);
+    assert.deepEqual(result, [page1Entry, page2Entry, page3Entry]);
+  });
+
+  it("should stop fetching when maxPages safety limit is reached", async () => {
+    let fetchCalls = 0;
+
+    globalThis.fetch = async () => {
+      fetchCalls++;
+      return new Response(
+        JSON.stringify({
+          data: [makeEntry(fetchCalls, `Anime ${fetchCalls}`)],
+          paging: { next: "https://api.myanimelist.net/always-more" },
+        }),
+        { status: 200 }
+      );
+    };
+
+    const { fetchFullUserAnimeList } = await import("./client");
+    const result = await fetchFullUserAnimeList("test_token", 1, 2);
+
+    assert.equal(fetchCalls, 2);
+    assert.equal(result.length, 2);
+  });
+
+  it("should throw an error if any page fetch fails", async () => {
+    let fetchCalls = 0;
+
+    globalThis.fetch = async () => {
+      fetchCalls++;
+      if (fetchCalls === 1) {
+        return new Response(
+          JSON.stringify({ data: [makeEntry(1, "Anime A")], paging: { next: "https://next" } }),
+          { status: 200 }
+        );
+      }
+      return new Response("Rate Limited", { status: 429 });
+    };
+
+    await assert.rejects(
+      async () => {
+        const { fetchFullUserAnimeList } = await import("./client");
+        await fetchFullUserAnimeList("test_token", 1);
+      },
+      /Failed to fetch user anime list \(429\)/
+    );
+  });
+});
+

@@ -42,6 +42,10 @@
    - Missing cookie guard (401), `decodeURIComponent` + `JSON.parse`, live `fetchUserProfile` validation, unified `try/catch` 401 fallback.
    - **26/26 active tests passing across the entire project**.
    - Obsidian Note: `docs/notes/08-auth-me-session-validation.md`
+9. **Full Watchlist Aggregator (`fetchFullUserAnimeList` in `src/lib/mal/client.ts`)**: 4/4 tests passing.
+   - Multi-page `while (pageCount < maxPages)` loop, `...page.data` flat aggregation, `paging.next` termination.
+   - **30/30 active tests passing across the entire project**.
+   - Obsidian Note: `docs/notes/09-mal-full-watchlist-aggregator.md`
 
 ---
 
@@ -55,10 +59,9 @@ At the end of every completed task:
 
 ---
 
-## 🎯 Next Task: Phase 2 — Full Watchlist Aggregator (`fetchFullUserAnimeList`)
+## 🎯 Next Task: Phase 3 — Algorithmic Taste Diagnostics & Archetype Classifier
 When resuming:
-1. Build a paginated aggregator function in `src/lib/mal/client.ts` that loops `fetchUserAnimePage` across all pages (`paging.next` / `offset`).
-2. Add unit tests for multi-page aggregation in `src/lib/mal/client.test.ts`.
-3. Proceed to Phase 3: Taste Diagnostics & Archetype Classifier (`src/types/metrics.ts`).
+1. Inspect `src/types/metrics.ts` and scaffold `src/lib/metrics/analyzer.ts` + `src/lib/metrics/analyzer.test.ts`.
+2. Compute `AggregatedUserTaste` (score distribution, community delta, drop rate, top genres, controversial takes, notable drops, and `ArchetypeProfile`).
 
 
