@@ -1,8 +1,8 @@
-# 📌 Session Handover & Memory Checkpoint (November 16, 2026)
+# 📌 Session Handover & Memory Checkpoint (December 17, 2026)
 
 ## 📍 Workspace Information
 - **Workspace**: `manware_cooked` (`/home/karnven/AI-bou/main-project/manware_cooked`)
-- **Active File**: `src/app/api/auth/mal/login/route.ts`
+- **Active File**: `src/app/api/auth/me/route.ts`
 - **Active Branch**: `main`
 
 ---
@@ -10,6 +10,7 @@
 ## 🎓 AI-bou Teaching Protocol (Reminder for Next Session)
 - **Do NOT provide direct code snippets in responses.**
 - Guide conceptually with mental models, flow diagrams, and guiding questions.
+- **`tasukete` Keyword**: Whenever the user types `tasukete`, they are completely stuck and unable to proceed — help them **little by little (one tiny step/line at a time)** with bite-sized explanations and hints so they can learn and keep moving without solving it all for them.
 - Let the student implement the code in their editor.
 - Run `npx tsx --test` to provide diagnostic feedback.
 
@@ -37,6 +38,10 @@
    - Query pagination (`limit`, `offset`), multi-field projection (`list_status,genres,mean,num_episodes`).
    - **22/22 active tests passing across the entire project**.
    - Obsidian Note: `docs/notes/07-mal-paginated-animelist-scraper.md`
+8. **Authenticated Current User Route (`GET /api/auth/me` in `src/app/api/auth/me/route.ts`)**: 4/4 tests passing.
+   - Missing cookie guard (401), `decodeURIComponent` + `JSON.parse`, live `fetchUserProfile` validation, unified `try/catch` 401 fallback.
+   - **26/26 active tests passing across the entire project**.
+   - Obsidian Note: `docs/notes/08-auth-me-session-validation.md`
 
 ---
 
@@ -46,15 +51,14 @@ At the end of every completed task:
 2. Descriptive multi-bullet git commit & push to GitHub.
 3. Simple, readable Obsidian note created in `docs/notes/`.
 4. Update journal and checkpoint.
+5. Report how much of the project is completed and what remains.
 
 ---
 
-## 🎯 Next Task: Phase 2 — Authenticated Current User Route (`GET /api/auth/me`)
+## 🎯 Next Task: Phase 2 — Full Watchlist Aggregator (`fetchFullUserAnimeList`)
 When resuming:
-1. Create `src/app/api/auth/me/route.ts`.
-2. Extract `mal_session` cookie; return 401 if missing or invalid.
-3. Call `fetchUserProfile(session.access_token)`.
-4. Return `{ authenticated: true, user }`.
-5. Add unit tests in `src/app/api/auth/me/route.test.ts`.
+1. Build a paginated aggregator function in `src/lib/mal/client.ts` that loops `fetchUserAnimePage` across all pages (`paging.next` / `offset`).
+2. Add unit tests for multi-page aggregation in `src/lib/mal/client.test.ts`.
+3. Proceed to Phase 3: Taste Diagnostics & Archetype Classifier (`src/types/metrics.ts`).
 
 

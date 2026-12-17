@@ -33,33 +33,33 @@ export async function exchangeCodeForTokens(params: {
   codeVerifier: string;
   redirectUri: string;
 
-  
+
 }): Promise<MALTokens> {
   // TODO: Implement token exchange request using native fetch()
 
   const body = new URLSearchParams({
-  client_id: params.clientId,
-  code: params.code,
-  code_verifier: params.codeVerifier,
-  grant_type: "authorization_code",
-  redirect_uri: params.redirectUri,
-});
+    client_id: params.clientId,
+    code: params.code,
+    code_verifier: params.codeVerifier,
+    grant_type: "authorization_code",
+    redirect_uri: params.redirectUri,
+  });
 
-if (params.clientSecret) {
-  body.set("client_secret", params.clientSecret);
-}
+  if (params.clientSecret) {
+    body.set("client_secret", params.clientSecret);
+  }
 
-const response = await fetch(MAL_TOKEN_URL, {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/x-www-form-urlencoded",
-  },
-  body: body.toString(),
-});
-if (!response.ok) {
-  const errorBody = await response.text();
-  throw new Error(`Token exchange failed (${response.status}): ${errorBody}`);
-}
+  const response = await fetch(MAL_TOKEN_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded",
+    },
+    body: body.toString(),
+  });
+  if (!response.ok) {
+    const errorBody = await response.text();
+    throw new Error(`Token exchange failed (${response.status}): ${errorBody}`);
+  }
   return (await response.json()) as MALTokens;
 }
 

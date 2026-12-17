@@ -13,6 +13,7 @@ This entire repository (`AI-bou`) is an educational, AI-assisted learning system
    - Break down complex logic into clear, bite-sized steps.
    - Ask guiding questions or point to relevant APIs/libraries.
    - Wait for the user to write their implementation in the file.
+   - **`tasukete` Protocol**: Whenever the user types `tasukete`, it means they are completely stuck and cannot proceed on their own. Switch to **micro-step mode**: guide them **one tiny line/step at a time** (with clear conceptual hints, exact API/type pointers, and small fill-in-the-blank mental prompts rather than dumping the full solution) so they can learn, write each piece themselves, and keep moving forward.
 4. **Run Tests & Provide Feedback**:
    - Execute the test suite on the user's code.
    - If tests fail, diagnose the root cause and provide conceptual hints without giving away the raw code.
@@ -24,3 +25,4 @@ Whenever any coding task / milestone implementation is completed and its test su
 2. **Git Commit & Push**: Stage changes, write a descriptive multi-bullet commit message, commit, and push to GitHub (`origin main`).
 3. **Obsidian Documentation**: Create/update clean, simplified Markdown notes in `docs/notes/` formatted with tags, callouts, diagrams, and Q&A flashcards for easy reading and memory retention in Obsidian.
 4. **Update Journal & Checkpoint**: Update `STUDY_JOURNAL.md` and `docs/SESSION_CHECKPOINT.md` with completed milestones, takeaways, and the exact next step.
+5. **Project Progress Report**: Summarize how much of the overall project is completed and what major milestones remain.
