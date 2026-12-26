@@ -122,7 +122,38 @@ export function findControversialTakes(
   // TODO 1: Filter/iterate entries where `score > 0` and `typeof node.mean === "number"`.
   // TODO 2: Compute `delta = round2(score - node.mean)`. Keep if `Math.abs(delta) >= minAbsDelta`.
   // TODO 3: Map to `ControversialTake`, sort by `Math.abs(delta)` descending, and slice to `limit`.
-  throw new Error("Not implemented: findControversialTakes");
+const takes: ControversialTake[] = [];
+  for (const entry of entries){
+    const score = entry.list_status.score;
+    const mean = entry.node.mean; 
+    
+if (score <= 0 || typeof mean !== "number") continue;
+const delta = round2(score-mean);
+if (Math.abs(delta)>= minAbsDelta){
+  takes.push({
+    animeId: entry.node.id,
+
+  
+title: entry.node.title,
+
+  
+userScore: score,
+
+  
+communityMean: mean,
+
+  
+delta,
+
+  
+type: delta > 0 ? "guilty_pleasure" : "hot_take"
+  })
+}
+  }
+
+  takes.sort((a,b)=> Math.abs(b.delta)-Math.abs(a.delta));
+  
+return takes.slice(0, limit);
 }
 
 /**
