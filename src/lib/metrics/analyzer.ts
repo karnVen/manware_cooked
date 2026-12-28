@@ -29,17 +29,11 @@ export function computeScoreStats(entries: MALUserAnimeEntry[]): {
   userMeanScore: number;
   communityScoreDelta: number;
 } {
-  // TODO 1: Initialize `scoreDistribution` with keys 0..10 all set to 0.
-  // TODO 2: Loop through `entries`:
-  //   - Increment `scoreDistribution[score]` (guarding 0..10).
-  //   - If `score > 0`, track sum & count for `userMeanScore`, and if
-  //     `typeof entry.node.mean === "number"`, track `(score - entry.node.mean)` sum & count.
-  // TODO 3: Return `{ scoreDistribution, userMeanScore, communityScoreDelta }` rounded with `round2`.
   const scoreDistribution: ScoreDistribution = {};
   for (let s = 0; s <= 10; s++) {
     scoreDistribution[s] = 0;
-
   }
+
   let scoreSum = 0;
   let ratedCount = 0;
   let deltaSum = 0;
@@ -48,28 +42,23 @@ export function computeScoreStats(entries: MALUserAnimeEntry[]): {
   for (const entry of entries) {
     const score = entry.list_status.score;
     if (score >= 0 && score <= 10) {
-      scoreDistribution[score]++; 
-
-
+      scoreDistribution[score]++;
     }
+
     if (score > 0) {
       scoreSum += score;
       ratedCount++;
-       if (typeof entry.node.mean === "number"){
-      deltaSum += score - entry.node.mean;
-      deltaCount++; 
+      if (typeof entry.node.mean === "number") {
+        deltaSum += score - entry.node.mean;
+        deltaCount++;
+      }
     }
-
-    }
-   
   }
+
   const userMeanScore = ratedCount > 0 ? round2(scoreSum / ratedCount) : 0;
+  const communityScoreDelta = deltaCount > 0 ? round2(deltaSum / deltaCount) : 0;
 
-  
-const communityScoreDelta = deltaCount > 0 ? round2(deltaSum / deltaCount) : 0;
-
-  
-return { scoreDistribution, userMeanScore, communityScoreDelta };
+  return { scoreDistribution, userMeanScore, communityScoreDelta };
 }
 
 /**
@@ -80,34 +69,37 @@ export function computeTopGenres(
   entries: MALUserAnimeEntry[],
   limit = 5
 ): GenreStat[] {
-  // TODO 1: Build a `Map<string, { count: number; scoreSum: number; ratedCount: number }>()`.
-  // TODO 2: For each entry and each `genre` in `entry.node.genres ?? []`:
-  //   - Increment `count`.
-  //   - If `entry.list_status.score > 0`, add to `scoreSum` and increment `ratedCount`.
-  // TODO 3: Convert to `GenreStat[]` (computing `meanScore` with `round2`),
-  //         sort by `count` descending (tie-break by `meanScore` descending),
-  //         and return `.slice(0, limit)`.
-const genreMap = new Map<string, { count: number; scoreSum: number; ratedCount: number }>();
-for ( const entry of entries ){
-  for ( const genre of entry.node.genres ?? []){
-    const current = genreMap.get(genre.name) ?? { count: 0, scoreSum: 0, ratedCount: 0 };
-    current.count++ ; 
-    if( entry.list_status.score> 0 ){
-      current.scoreSum+= entry.list_status.score; 
-      current.ratedCount ++; 
+  const genreMap = new Map<
+    string,
+    { count: number; scoreSum: number; ratedCount: number }
+  >();
+
+  for (const entry of entries) {
+    for (const genre of entry.node.genres ?? []) {
+      const current = genreMap.get(genre.name) ?? {
+        count: 0,
+        scoreSum: 0,
+        ratedCount: 0,
+      };
+      current.count++;
+      if (entry.list_status.score > 0) {
+        current.scoreSum += entry.list_status.score;
+        current.ratedCount++;
+      }
+      genreMap.set(genre.name, current);
     }
-    genreMap.set(genre.name, current);
-
   }
-}
-  const genreStats: GenreStat[] = Array.from(genreMap.entries()).map(([genre, stats]) => {
-    const meanScore = stats.ratedCount > 0 ? round2(stats.scoreSum / stats.ratedCount) : 0;
-    return { genre, count: stats.count, meanScore };
-}
-  ); 
 
-genreStats.sort((a, b) => b.count - a.count || b.meanScore - a.meanScore);
-return genreStats.slice(0, limit);
+  const genreStats: GenreStat[] = Array.from(genreMap.entries()).map(
+    ([genre, stats]) => {
+      const meanScore =
+        stats.ratedCount > 0 ? round2(stats.scoreSum / stats.ratedCount) : 0;
+      return { genre, count: stats.count, meanScore };
+    }
+  );
+
+  genreStats.sort((a, b) => b.count - a.count || b.meanScore - a.meanScore);
+  return genreStats.slice(0, limit);
 }
 
 /**
@@ -119,41 +111,28 @@ export function findControversialTakes(
   minAbsDelta = 1.5,
   limit = 5
 ): ControversialTake[] {
-  // TODO 1: Filter/iterate entries where `score > 0` and `typeof node.mean === "number"`.
-  // TODO 2: Compute `delta = round2(score - node.mean)`. Keep if `Math.abs(delta) >= minAbsDelta`.
-  // TODO 3: Map to `ControversialTake`, sort by `Math.abs(delta)` descending, and slice to `limit`.
-const takes: ControversialTake[] = [];
-  for (const entry of entries){
+  const takes: ControversialTake[] = [];
+
+  for (const entry of entries) {
     const score = entry.list_status.score;
-    const mean = entry.node.mean; 
-    
-if (score <= 0 || typeof mean !== "number") continue;
-const delta = round2(score-mean);
-if (Math.abs(delta)>= minAbsDelta){
-  takes.push({
-    animeId: entry.node.id,
+    const mean = entry.node.mean;
+    if (score <= 0 || typeof mean !== "number") continue;
 
-  
-title: entry.node.title,
-
-  
-userScore: score,
-
-  
-communityMean: mean,
-
-  
-delta,
-
-  
-type: delta > 0 ? "guilty_pleasure" : "hot_take"
-  })
-}
+    const delta = round2(score - mean);
+    if (Math.abs(delta) >= minAbsDelta) {
+      takes.push({
+        animeId: entry.node.id,
+        title: entry.node.title,
+        userScore: score,
+        communityMean: mean,
+        delta,
+        type: delta > 0 ? "guilty_pleasure" : "hot_take",
+      });
+    }
   }
 
-  takes.sort((a,b)=> Math.abs(b.delta)-Math.abs(a.delta));
-  
-return takes.slice(0, limit);
+  takes.sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
+  return takes.slice(0, limit);
 }
 
 /**
@@ -164,9 +143,19 @@ export function findNotableDropped(
   entries: MALUserAnimeEntry[],
   limit = 5
 ): DroppedAnimeInsight[] {
-  // TODO: Filter `entry.list_status.status === "dropped"`, map to `DroppedAnimeInsight`,
-  //       sort by `episodesWatched` descending, and return `.slice(0, limit)`.
-  throw new Error("Not implemented: findNotableDropped");
+  const droppedEntries = entries.filter(
+    (entry) => entry.list_status.status === "dropped"
+  );
+
+  const insights: DroppedAnimeInsight[] = droppedEntries.map((entry) => ({
+    animeId: entry.node.id,
+    title: entry.node.title,
+    episodesWatched: entry.list_status.num_watched_episodes,
+    totalEpisodes: entry.node.num_episodes,
+  }));
+
+  insights.sort((a, b) => b.episodesWatched - a.episodesWatched);
+  return insights.slice(0, limit);
 }
 
 /**
@@ -178,15 +167,75 @@ export function classifyArchetype(params: {
   communityScoreDelta: number;
   topGenres: GenreStat[];
 }): ArchetypeProfile {
-  // TODO: Implement deterministic archetype priority rules:
-  //   1. `dropRatePercentage >= 30` -> "Merciless Serial Dropper"
-  //   2. `userMeanScore >= 8.5` -> "Everything is a 10/10 Enthusiast"
-  //   3. `communityScoreDelta <= -1.0` -> "Pretentious Elitist Gatekeeper"
-  //   4. Top genre is "Isekai" -> "Isekai Slime Consumer"
-  //   5. Top genre is "Slice of Life" -> "Slice-of-Life Escapist"
-  //   6. Top genre is "Action" or "Shounen" -> "Shonen Nostalgia Merchant"
-  //   7. Default fallback -> "Mid Enjoyer"
-  throw new Error("Not implemented: classifyArchetype");
+  const topGenre = params.topGenres[0]?.genre;
+
+  if (params.dropRatePercentage >= 30) {
+    return {
+      archetype: "Merciless Serial Dropper",
+      confidenceScore: 0.9,
+      tagline: "Commitment issues at 24 frames per second.",
+      primaryTrait: "Drops shows mid-arc without blinking",
+      secondaryTrait: "Episode 3 survivor rate: critical",
+    };
+  }
+
+  if (params.userMeanScore >= 8.5) {
+    return {
+      archetype: "Everything is a 10/10 Enthusiast",
+      confidenceScore: 0.85,
+      tagline: "If it moves and has subtitles, it's a masterpiece.",
+      primaryTrait: "Inflated score generosity",
+      secondaryTrait: "Allergic to ratings below 8",
+    };
+  }
+
+  if (params.communityScoreDelta <= -1.0) {
+    return {
+      archetype: "Pretentious Elitist Gatekeeper",
+      confidenceScore: 0.85,
+      tagline: "Your favorite anime is mid and they'll tell you why.",
+      primaryTrait: "Harsh critic vs community average",
+      secondaryTrait: "Only respects obscure 90s OVAs",
+    };
+  }
+
+  if (topGenre === "Isekai") {
+    return {
+      archetype: "Isekai Slime Consumer",
+      confidenceScore: 0.8,
+      tagline: "Got hit by Truck-kun and never left the fantasy tavern.",
+      primaryTrait: "Addicted to overpowered protagonists",
+      secondaryTrait: "Watches every seasonal dungeon clone",
+    };
+  }
+
+  if (topGenre === "Slice of Life") {
+    return {
+      archetype: "Slice-of-Life Escapist",
+      confidenceScore: 0.8,
+      tagline: "Watches cute characters drink tea to avoid real life.",
+      primaryTrait: "Allergic to plot tension",
+      secondaryTrait: "Cozy healing-anime binge mode",
+    };
+  }
+
+  if (topGenre === "Action" || topGenre === "Shounen") {
+    return {
+      archetype: "Shonen Nostalgia Merchant",
+      confidenceScore: 0.8,
+      tagline: "Still waiting for the next 15-minute power-up scream.",
+      primaryTrait: "Tournament-arc loyalist",
+      secondaryTrait: "Runs purely on battle hype",
+    };
+  }
+
+  return {
+    archetype: "Mid Enjoyer",
+    confidenceScore: 0.7,
+    tagline: "Perfectly balanced—neither trash nor peak, just vibes.",
+    primaryTrait: "Follows the mainstream current",
+    secondaryTrait: "Predictable seasonal taste",
+  };
 }
 
 /**
@@ -197,11 +246,44 @@ export function analyzeUserTaste(
   user: MALUser,
   entries: MALUserAnimeEntry[]
 ): AggregatedUserTaste {
-  // TODO 1: Compute `totalCompleted` and `totalDropped` from `entries`
-  //         (or `user.anime_statistics` if present, preferring exact entry counts when non-empty).
-  // TODO 2: Compute `dropRatePercentage` = `totalTracked > 0 ? round2((totalDropped / totalTracked) * 100) : 0`.
-  // TODO 3: Call `computeScoreStats`, `computeTopGenres`, `findControversialTakes`,
-  //         `findNotableDropped`, and `classifyArchetype`.
-  // TODO 4: Return the assembled `AggregatedUserTaste` object.
-  throw new Error("Not implemented: analyzeUserTaste");
+  const totalCompleted =
+    entries.length > 0
+      ? entries.filter((e) => e.list_status.status === "completed").length
+      : (user.anime_statistics?.num_items_completed ?? 0);
+  const totalDropped =
+    entries.length > 0
+      ? entries.filter((e) => e.list_status.status === "dropped").length
+      : (user.anime_statistics?.num_items_dropped ?? 0);
+  const totalTracked =
+    entries.length > 0 ? entries.length : (user.anime_statistics?.num_items ?? 0);
+
+  const dropRatePercentage =
+    totalTracked > 0 ? round2((totalDropped / totalTracked) * 100) : 0;
+
+  const { scoreDistribution, userMeanScore, communityScoreDelta } =
+    computeScoreStats(entries);
+  const topGenres = computeTopGenres(entries);
+  const controversialTakes = findControversialTakes(entries);
+  const notableDropped = findNotableDropped(entries);
+  const archetype = classifyArchetype({
+    dropRatePercentage,
+    userMeanScore,
+    communityScoreDelta,
+    topGenres,
+  });
+
+  return {
+    username: user.name,
+    daysWatched: user.anime_statistics?.num_days_watched ?? 0,
+    totalCompleted,
+    totalDropped,
+    dropRatePercentage,
+    userMeanScore,
+    communityScoreDelta,
+    scoreDistribution,
+    topGenres,
+    controversialTakes,
+    notableDropped,
+    archetype,
+  };
 }

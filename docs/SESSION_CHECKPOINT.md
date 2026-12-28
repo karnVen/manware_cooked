@@ -1,8 +1,8 @@
-# 📌 Session Handover & Memory Checkpoint (December 17, 2026)
+# 📌 Session Handover & Memory Checkpoint (December 28, 2026)
 
 ## 📍 Workspace Information
 - **Workspace**: `manware_cooked` (`/home/karnven/AI-bou/main-project/manware_cooked`)
-- **Active File**: `src/app/api/auth/me/route.ts`
+- **Active File**: `src/lib/metrics/analyzer.ts`
 - **Active Branch**: `main`
 
 ---
@@ -46,6 +46,10 @@
    - Multi-page `while (pageCount < maxPages)` loop, `...page.data` flat aggregation, `paging.next` termination.
    - **30/30 active tests passing across the entire project**.
    - Obsidian Note: `docs/notes/09-mal-full-watchlist-aggregator.md`
+10. **Taste Diagnostics & Archetype Classifier (`src/lib/metrics/analyzer.ts`)**: 10/10 tests passing.
+    - `computeScoreStats`, `computeTopGenres`, `findControversialTakes`, `findNotableDropped`, `classifyArchetype`, `analyzeUserTaste`.
+    - **40/40 active tests passing across the entire project**.
+    - Obsidian Note: `docs/notes/10-taste-diagnostics-and-archetype-engine.md`
 
 ---
 
@@ -59,9 +63,10 @@ At the end of every completed task:
 
 ---
 
-## 🎯 Next Task: Phase 3 — Algorithmic Taste Diagnostics & Archetype Classifier
+## 🎯 Next Task: Phase 4 — Gemini AI Roast Engine & `/api/roast` Route
 When resuming:
-1. Inspect `src/types/metrics.ts` and scaffold `src/lib/metrics/analyzer.ts` + `src/lib/metrics/analyzer.test.ts`.
-2. Compute `AggregatedUserTaste` (score distribution, community delta, drop rate, top genres, controversial takes, notable drops, and `ArchetypeProfile`).
+1. Inspect `src/types/roast.ts` and `.env.local.example` (`GEMINI_API_KEY`).
+2. Scaffold `src/lib/ai/roast.ts` + `src/lib/ai/roast.test.ts` (prompt builder for `RoastIntensity`, structured JSON parsing/validation into `RoastResponse`).
+3. Build `POST /api/roast` route handler combining `mal_session` → `fetchUserProfile` + `fetchFullUserAnimeList` → `analyzeUserTaste` → Gemini roast!
 
 

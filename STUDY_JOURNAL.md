@@ -151,15 +151,34 @@ This journal tracks our exact pair-programming progress, lessons learned, archit
 
 ---
 
-## 🚀 Next Starting Point: Phase 3 — Algorithmic Taste Diagnostics & Archetype Classifier
+## 📅 Session Log: December 18–28, 2026
 
-### 📍 Next Milestone: Taste Metrics Calculator (`src/lib/metrics/analyzer.ts`)
-- **Target Types**: [`src/types/metrics.ts`](file:///home/karnven/AI-bou/main-project/manware_cooked/src/types/metrics.ts)
+### 🎯 Milestone 10: Algorithmic Taste Diagnostics & Archetype Classifier Complete! 🏆
+- **File**: [`src/lib/metrics/analyzer.ts`](file:///home/karnven/AI-bou/main-project/manware_cooked/src/lib/metrics/analyzer.ts)
+- **Test File**: [`src/lib/metrics/analyzer.test.ts`](file:///home/karnven/AI-bou/main-project/manware_cooked/src/lib/metrics/analyzer.test.ts)
+- **Test Status**: **10/10 analyzer tests passed (40/40 total passing tests across entire codebase)**.
+- **Obsidian Note**: [`docs/notes/10-taste-diagnostics-and-archetype-engine.md`](file:///home/karnven/AI-bou/main-project/manware_cooked/docs/notes/10-taste-diagnostics-and-archetype-engine.md)
+
+#### 🧠 Concepts Mastered:
+1. **Fixed Histogram vs. Dynamic `Map` Aggregation**:
+   - Pre-initializing `0..10` buckets in `computeScoreStats` vs. $O(1)$ dynamic genre bucketing with `Map` in `computeTopGenres`.
+2. **Runtime Type Guards & Domain Sentinels**:
+   - Filtering out MAL unrated `score === 0` sentinels, guarding optional `node.mean?: number`, and avoiding `0 / 0 = NaN`.
+3. **Comparator Sorting & Magnitude Ranking**:
+   - Multi-key tie-breaking (`b.count - a.count || b.meanScore - a.meanScore`) and sorting by `Math.abs(delta)` for guilty pleasures vs. hot takes.
+4. **Priority Rule Engines & End-to-End Assembly**:
+   - Ordered persona classification in `classifyArchetype` and orchestrating all diagnostics in `analyzeUserTaste`.
+
+---
+
+## 🚀 Next Starting Point: Phase 4 — Gemini AI Roast Engine & `/api/roast` Route
+
+### 📍 Next Milestone: Roast Prompt Builder & Gemini Client (`src/lib/ai/roast.ts`)
+- **Target Types**: [`src/types/roast.ts`](file:///home/karnven/AI-bou/main-project/manware_cooked/src/types/roast.ts)
 - **Goal**:
-  1. Compute score distribution, user mean score, community score delta, and drop rate percentage from `MALUserAnimeEntry[]`.
-  2. Identify top genres (`GenreStat[]`), controversial takes (`hot_take` / `guilty_pleasure`), and notable dropped anime.
-  3. Classify the user into an `AnimeArchetype` (`ArchetypeProfile`).
-  4. Add unit tests covering scoring extremes, drops, and archetypes.
+  1. Build calibrated roast prompt instructions for `"mild"`, `"spicy"`, and `"apocalyptic"` `RoastIntensity` levels from `AggregatedUserTaste`.
+  2. Call Google Gemini API with structured JSON output matching `RoastResponse` (validated defensively).
+  3. Wire `POST /api/roast` and add unit tests with mocked Gemini responses.
 
 
 
